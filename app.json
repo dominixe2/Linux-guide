@@ -6,6 +6,11 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "linuxguide",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "android": {
       "package": "com.dominixe2.linuxguide",
       "versionCode": 1,
@@ -13,9 +18,26 @@
         "backgroundColor": "#0B1118"
       }
     },
-    "plugins": ["expo-sqlite"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dominixe2.linuxguide"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "name": "Linux Guide",
+      "shortName": "Linux Guide",
+      "themeColor": "#081018",
+      "backgroundColor": "#081018",
+      "display": "standalone",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite"
+    ],
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "baseUrl": "/Linux-guide"
     }
   }
 }
