@@ -29,8 +29,7 @@
       "shortName": "Linux Guide",
       "themeColor": "#081018",
       "backgroundColor": "#081018",
-      "display": "standalone",
-      "favicon": "./assets/favicon.png"
+      "display": "standalone"
     },
     "plugins": [
       "expo-sqlite"
