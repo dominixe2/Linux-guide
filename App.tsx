@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator, FlatList, Modal, Pressable, SafeAreaView, ScrollView,
-  StatusBar, StyleSheet, Text, TextInput, View
+  StatusBar, StyleSheet, Text, TextInput, View, Platform
 } from "react-native";
 import * as SQLite from "expo-sqlite";
 import { categories, commands, errors, lessons, quiz, type Command, type Lesson } from "./src/data";
@@ -45,6 +45,14 @@ export default function App() {
   useEffect(() => {
     let active = true;
     (async () => {
+      if (Platform.OS === "web") {
+        try {
+          const fav = JSON.parse(localStorage.getItem("linux-guide:favorites") || "[]") as string[];
+          const done = JSON.parse(localStorage.getItem("linux-guide:completed") || "[]") as string[];
+          if (active) { setFavorites(fav); setCompleted(done); setReady(true); }
+        } catch { if (active) setReady(true); }
+        return;
+      }
       try {
         const database = await SQLite.openDatabaseAsync("linux-guide.db");
         await database.execAsync("PRAGMA journal_mode = WAL; CREATE TABLE IF NOT EXISTS favorites (command_id TEXT PRIMARY KEY NOT NULL); CREATE TABLE IF NOT EXISTS completed_lessons (lesson_id TEXT PRIMARY KEY NOT NULL);");
@@ -63,7 +71,10 @@ export default function App() {
   const toggleFavorite = async (id:string) => {
     const exists = favorites.includes(id);
     setFavorites(old => exists ? old.filter(x=>x!==id) : [...old,id]);
-    if (db) {
+    if (Platform.OS === "web") {
+      const next = exists ? favorites.filter(x=>x!==id) : [...favorites,id];
+      localStorage.setItem("linux-guide:favorites", JSON.stringify(next));
+    } else if (db) {
       if (exists) await db.runAsync("DELETE FROM favorites WHERE command_id = ?",id);
       else await db.runAsync("INSERT OR IGNORE INTO favorites (command_id) VALUES (?)",id);
     }
@@ -71,7 +82,9 @@ export default function App() {
   const completeLesson = async (id:string) => {
     if (completed.includes(id)) return;
     setCompleted(old=>[...old,id]);
-    if(db) await db.runAsync("INSERT OR IGNORE INTO completed_lessons (lesson_id) VALUES (?)",id);
+    if (Platform.OS === "web") {
+      localStorage.setItem("linux-guide:completed", JSON.stringify([...completed,id]));
+    } else if(db) await db.runAsync("INSERT OR IGNORE INTO completed_lessons (lesson_id) VALUES (?)",id);
   };
   const resetQuiz = () => { setQuizIndex(0);setAnswer(null);setScore(0);setQuizDone(false); };
   const nextQuestion = () => {
