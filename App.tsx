@@ -3,7 +3,7 @@ import {
   ActivityIndicator, FlatList, Modal, Pressable, SafeAreaView, ScrollView,
   StatusBar, StyleSheet, Text, TextInput, View, Platform
 } from "react-native";
-import * as SQLite from "expo-sqlite";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { categories, commands, errors, lessons, quiz, type Command, type Lesson } from "./src/data";
 
 type Tab = "home" | "commands" | "learn" | "errors" | "quiz";
@@ -29,7 +29,6 @@ function CommandCard({item,onPress,favorite}: {item:Command;onPress:()=>void;fav
 }
 export default function App() {
   const [tab,setTab] = useState<Tab>("home");
-  const [db,setDb] = useState<SQLite.SQLiteDatabase|null>(null);
   const [ready,setReady] = useState(false);
   const [favorites,setFavorites] = useState<string[]>([]);
   const [completed,setCompleted] = useState<string[]>([]);
@@ -45,24 +44,22 @@ export default function App() {
   useEffect(() => {
     let active = true;
     (async () => {
-      if (Platform.OS === "web") {
-        try {
-          const fav = JSON.parse(localStorage.getItem("linux-guide:favorites") || "[]") as string[];
-          const done = JSON.parse(localStorage.getItem("linux-guide:completed") || "[]") as string[];
-          if (active) { setFavorites(fav); setCompleted(done); setReady(true); }
-        } catch { if (active) setReady(true); }
-        return;
-      }
       try {
-        const database = await SQLite.openDatabaseAsync("linux-guide.db");
-        await database.execAsync("PRAGMA journal_mode = WAL; CREATE TABLE IF NOT EXISTS favorites (command_id TEXT PRIMARY KEY NOT NULL); CREATE TABLE IF NOT EXISTS completed_lessons (lesson_id TEXT PRIMARY KEY NOT NULL);");
-        const fav = await database.getAllAsync<{command_id:string}>("SELECT command_id FROM favorites");
-        const done = await database.getAllAsync<{lesson_id:string}>("SELECT lesson_id FROM completed_lessons");
-        if (active) { setDb(database); setFavorites(fav.map(x=>x.command_id)); setCompleted(done.map(x=>x.lesson_id)); setReady(true); }
-      } catch (e) { console.warn("SQLite init failed",e); if(active) setReady(true); }
+        const [favRaw, doneRaw] = await Promise.all([
+          AsyncStorage.getItem("linux-guide:favorites"),
+          AsyncStorage.getItem("linux-guide:completed")
+        ]);
+        const fav = favRaw ? JSON.parse(favRaw) as string[] : [];
+        const done = doneRaw ? JSON.parse(doneRaw) as string[] : [];
+        if (active) { setFavorites(fav); setCompleted(done); }
+      } catch (e) {
+        console.warn("Local storage init failed", e);
+      } finally {
+        if (active) setReady(true);
+      }
     })();
-    return () => { active=false; };
-  },[]);
+    return () => { active = false; };
+  }, []);
 
   const filtered = useMemo(() => commands.filter(c =>
     (category==="Vše" || c.category===category) &&
@@ -71,20 +68,13 @@ export default function App() {
   const toggleFavorite = async (id:string) => {
     const exists = favorites.includes(id);
     setFavorites(old => exists ? old.filter(x=>x!==id) : [...old,id]);
-    if (Platform.OS === "web") {
-      const next = exists ? favorites.filter(x=>x!==id) : [...favorites,id];
-      localStorage.setItem("linux-guide:favorites", JSON.stringify(next));
-    } else if (db) {
-      if (exists) await db.runAsync("DELETE FROM favorites WHERE command_id = ?",id);
-      else await db.runAsync("INSERT OR IGNORE INTO favorites (command_id) VALUES (?)",id);
-    }
+    const next = exists ? favorites.filter(x=>x!==id) : [...favorites,id];
+    await AsyncStorage.setItem("linux-guide:favorites", JSON.stringify(next));
   };
   const completeLesson = async (id:string) => {
     if (completed.includes(id)) return;
     setCompleted(old=>[...old,id]);
-    if (Platform.OS === "web") {
-      localStorage.setItem("linux-guide:completed", JSON.stringify([...completed,id]));
-    } else if(db) await db.runAsync("INSERT OR IGNORE INTO completed_lessons (lesson_id) VALUES (?)",id);
+    await AsyncStorage.setItem("linux-guide:completed", JSON.stringify([...completed,id]));
   };
   const resetQuiz = () => { setQuizIndex(0);setAnswer(null);setScore(0);setQuizDone(false); };
   const nextQuestion = () => {
