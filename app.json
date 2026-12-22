@@ -31,9 +31,7 @@
       "backgroundColor": "#081018",
       "display": "standalone"
     },
-    "plugins": [
-      "expo-sqlite"
-    ],
+    "plugins": [],
     "experiments": {
       "typedRoutes": false,
       "baseUrl": "/Linux-guide"
