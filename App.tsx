@@ -124,7 +124,7 @@ export default function App() {
   const renderLearn = () => <ScrollView contentContainerStyle={s.content}>
     <View style={s.pageHeader}><Text style={s.pageTitle}>Linux Thinking</Text><Text style={s.muted}>Cílem není pamatovat si příkazy. Cílem je chápat, jak je skládat.</Text></View>
     <View style={s.tipBox}><Text style={s.tipTitle}>ZLATÉ PRAVIDLO</Text><Text style={s.tipText}>Každý příkaz si rozděl na tři otázky: Co spouštím? Jaká data dostává? Co vrací nebo mění?</Text></View>
-    <SectionTitle title="Výukové moduly" detail={completed.length} />
+    <SectionTitle title="Výukové moduly" detail={`${completed.length} z ${lessons.length} dokončeno`} />
     {lessons.map((l,i)=><Pressable key={l.id} onPress={()=>setLesson(l)} style={s.lessonCard}>
       <View style={s.lessonNumber}><Text style={s.lessonNumberText}>{String(i+1).padStart(2,"0")}</Text></View>
       <View style={s.lessonInfo}><Text style={s.lessonTitle}>{l.title}</Text><Text style={s.muted}>{l.level} · {l.minutes} min</Text></View>
