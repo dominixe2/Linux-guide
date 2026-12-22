@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Linux Guide",
+    "slug": "linux-guide",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "linuxguide",
+    "android": {
+      "package": "com.dominixe2.linuxguide",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1118"
+      }
+    },
+    "plugins": ["expo-sqlite"],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
