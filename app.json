@@ -24,7 +24,7 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "static",
+      "output": "single",
       "name": "Linux Guide",
       "shortName": "Linux Guide",
       "themeColor": "#081018",
