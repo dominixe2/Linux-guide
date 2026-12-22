@@ -35,6 +35,34 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --non-interactive
 
+      - name: Diagnose Expo module publication metadata
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (entry.name === '.bin') continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (entry.name === 'expo-module.config.json') {
+                try {
+                  const data = JSON.parse(fs.readFileSync(full, 'utf8'));
+                  const projects = data.projects || [];
+                  for (const project of projects) {
+                    if (project.publication && !project.publication.version) {
+                      console.log('MISSING_PUBLICATION_VERSION', full, JSON.stringify(project.publication));
+                    }
+                  }
+                } catch (error) {
+                  console.log('INVALID_MODULE_CONFIG', full, String(error));
+                }
+              }
+            }
+          }
+          walk('node_modules');
+          NODE
+
       - name: Build installable debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
