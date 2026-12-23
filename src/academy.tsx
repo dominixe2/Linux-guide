@@ -58,7 +58,7 @@ export default function Academy({}:Props) {
  const [points,setPoints]=useState(0);
  const groups=useMemo(()=>Array.from(new Set(lessons.map(x=>x.group))),[]);
  const path=(p:string)=>{if(!p||p==="~")return "/home/student";const raw=p.startsWith("/")?p:cwd+"/"+p;const parts:string[]=[];raw.split("/").forEach(x=>{if(x===".." )parts.pop();else if(x&&x!==".")parts.push(x)});return "/"+parts.join("/")};
- const run=(raw:string)=>{const line=raw.trim();if(!line)return;const args=line.match(/("[^"]*"|'[^']*'|\\S+)/g)?.map(x=>x.replace(/^['"]|['"]$/g,""))||[];const c=args[0];const a=args.slice(1);let msg="";const next={...fs};const exists=(p:string)=>!!next[p];const isDir=(p:string)=>next[p]?.type==="dir";const parent=(p:string)=>p.split("/").slice(0,-1).join("/")||"/";
+ const run=(raw:string)=>{const line=raw.trim();if(!line)return;const args=line.match(/("[^"]*"|'[^']*'|\S+)/g)?.map(x=>x.replace(/^['"]|['"]$/g,""))||[];const c=args[0];const a=args.slice(1);let msg="";const next={...fs};const exists=(p:string)=>!!next[p];const isDir=(p:string)=>next[p]?.type==="dir";const parent=(p:string)=>p.split("/").slice(0,-1).join("/")||"/";
  if(c==="help")msg="Příkazy: help, pwd, ls [-la], cd CESTA, mkdir SLOŽKA, touch SOUBOR, cat SOUBOR, echo TEXT, cp ZDROJ CÍL, mv ZDROJ CÍL, rm SOUBOR, clear, whoami, uname, date, history, man PŘÍKAZ. Sandbox je omezený a bezpečný.";
  else if(c==="pwd")msg=cwd;
  else if(c==="whoami")msg="student";
