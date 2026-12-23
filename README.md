@@ -1,45 +1,36 @@
 # Linux Guide 🐧
 
-Offline český průvodce Linuxem pro Android. Postaveno na React Native, Expo, TypeScript a SQLite.
+Offline česká praktická akademie Linuxu pro Android a iOS, postavená na React Native, Expo a TypeScript.
 
-## Funkce
-- Katalog linuxových příkazů: anglický název, anglické rozepsání, český význam, syntaxe a příklady.
-- Vyhledávání a filtrování podle kategorií.
-- Výukové lekce: shell, cesty, pipe, operátory, přesměrování, oprávnění a debugging.
-- Přehled běžných chyb a postupů řešení.
-- Kvíz a lokální ukládání oblíbených příkazů a dokončených lekcí.
-- Obsah je zabalený v aplikaci; internet není pro běžné používání potřeba.
+## Co aplikace učí
+- Základy GNU/Linuxu: shell, terminál, souborový systém, cesty, procesy, služby, oprávnění, síť, logy a diagnostika.
+- Distribuce: Arch Linux/pacman, Debian a Ubuntu/apt, Fedora/dnf, Alpine/apk.
+- Android a Termux: pkg, Android storage permissions, rozdíly oproti plné distribuci a systemd.
+- Skriptování: Bash, proměnné, quoting, podmínky, cykly, funkce a návratové kódy.
+- Programování: Python, virtuální prostředí, spouštění skriptů.
+- Vývojářské nástroje: Git, grep, find, SSH, curl, nano a další.
+- Procvičování: offline katalog příkazů, lekce, kvízy, procvičování zpaměti a bezpečný virtuální terminál.
 
-## Požadavky
-- Node.js LTS
-- npm
-- Expo CLI přes npx
-- Pro cloudové APK sestavení účet Expo a EAS CLI
+## Bezpečný simulátor
+Obrazovka Akademie obsahuje výukový simulátor s virtuálním souborovým systémem. Nevykonává příkazy v telefonu a nemá přístup k reálným souborům, síti ani systémovým oprávněním. Slouží k osvojení syntaxe. Skutečné příkazy je nutné následně procvičit v samostatném Linux/Termux prostředí.
 
 ## Spuštění
 ```bash
 npm install
 npx expo start
 ```
-Otevři projekt v Expo Go (pro SQLite doporučujeme development build pro testování nativních funkcí) nebo spusť Android emulátor.
 
 ## Android APK
-Profil `preview` je nakonfigurovaný pro instalovatelné APK:
 ```bash
 npm install
 npx eas-cli login
 npx eas-cli build --platform android --profile preview
 ```
-Po dokončení EAS vypíše odkaz na APK. Výchozí profil `production` vytváří AAB pro Google Play.
+EAS po dokončení sestavení poskytne odkaz na instalační APK. Pro iOS je potřeba sestavení přes EAS a Apple Developer účet / odpovídající podepisování.
 
-## Offline a data
-Všechny výukové texty a příkazy jsou součástí balíčku aplikace. SQLite ukládá oblíbené příkazy a dokončené lekce do zařízení. Žádné API ani účet nejsou potřeba.
-
-## Bezpečnost
-Příkazy v aplikaci jsou studijní příklady, nejsou automaticky spouštěny. U destruktivních operací jsou uvedena varování. Před použitím příkazů v reálném systému si vždy ověř cestu a parametry.
-
-## Struktura
-- `App.tsx` – navigace, obrazovky a UI
-- `src/data.ts` – offline katalog, lekce, chyby a kvíz
-- `app.json` – konfigurace Expo
-- `eas.json` – konfigurace APK buildu
+## Důležité poznámky
+- Termux je androidové uživatelské prostředí, ne plná distribuce Linuxu. Android omezuje přístup k systémovým cestám.
+- Termux doplňky instaluj ze stejného důvěryhodného zdroje a podpisové řady jako hlavní aplikaci.
+- Arch Linux je rolling release; nepoužívej partial upgrades.
+- Nikdy nespouštěj příkazy se sudo/root, pokud nerozumíš jejich účinku.
+- Obsah aplikace je offline; instalace balíčků a aktualizace systému se provádějí až v reálném cílovém prostředí.

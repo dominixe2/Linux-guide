@@ -5,8 +5,9 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { categories, commands, errors, lessons, quiz, type Command, type Lesson } from "./src/data";
+import Academy from "./src/academy";
 
-type Tab = "home" | "commands" | "learn" | "errors" | "quiz";
+type Tab = "home" | "commands" | "learn" | "errors" | "quiz" | "academy";
 type Palette = { bg: string; panel: string; panel2: string; line: string; text: string; muted: string; green: string; cyan: string; orange: string; red: string };
 const C: Palette = { bg:"#081018", panel:"#101C27", panel2:"#152532", line:"#243746", text:"#E8F0F5", muted:"#8DA2B2", green:"#9BE564", cyan:"#63D6E8", orange:"#FFBE69", red:"#FF7777" };
 
@@ -168,9 +169,10 @@ export default function App() {
       {tab==="learn"&&renderLearn()}
       {tab==="errors"&&renderErrors()}
       {tab==="quiz"&&renderQuiz()}
+      {tab==="academy"&&<Academy/>}
     </View>
     <View style={s.bottomNav}>
-      {nav("home","Domů","⌂")}{nav("commands","Příkazy","⌘")}{nav("learn","Učení","◈")}{nav("errors","Chyby","⚠")}{nav("quiz","Test","◎")}
+      {nav("home","Domů","⌂")}{nav("commands","Příkazy","⌘")}{nav("learn","Učení","◈")}{nav("errors","Chyby","⚠")}{nav("quiz","Test","◎")}{nav("academy","Akademie","⌘")}
     </View>
     <Modal visible={!!selected} transparent animationType="slide" onRequestClose={()=>setSelected(null)}>
       <View style={s.modalShade}><View style={s.modalPanel}>
