@@ -85,11 +85,11 @@ const sheets: Sheet[] = [
   ]},
   { id: "bash", title: "Bash – rychlá syntaxe", intro: "Skript ukládej do souboru, používej uvozovky kolem proměnných a testuj nejprve na neškodných datech.", entries: [
     {title:"Shebang",code:"#!/usr/bin/env bash",note:"Určuje interpret skriptu."},
-    {title:"Proměnná",code:"jmeno="Linux"",note:"Při přiřazení nepíš mezery kolem =."},
-    {title:"Vypsat proměnnou",code:"echo "$jmeno"",note:"Uvozovky chrání mezery a expanzi."},
-    {title:"Podmínka",code:"if [[ -f "$soubor" ]]; then echo "Existuje"; fi",note:"-f testuje běžný soubor."},
-    {title:"Cyklus",code:"for x in *.txt; do echo "$x"; done",note:"Projde soubory odpovídající globu."},
-    {title:"Funkce",code:"pozdrav() { echo "Ahoj $1"; }",note:"$1 je první poziční argument funkce."},
+    {title:"Proměnná",code:'jmeno="Linux"',note:"Při přiřazení nepíš mezery kolem =."},
+    {title:"Vypsat proměnnou",code:'echo "$jmeno"',note:"Uvozovky chrání mezery a expanzi."},
+    {title:"Podmínka",code:'if [[ -f "$soubor" ]]; then echo "Existuje"; fi',note:"-f testuje běžný soubor."},
+    {title:"Cyklus",code:'for x in *.txt; do echo "$x"; done',note:"Projde soubory odpovídající globu."},
+    {title:"Funkce",code:'pozdrav() { echo "Ahoj $1"; }',note:"$1 je první poziční argument funkce."},
     {title:"Nastavit spustitelnost",code:"chmod u+x skript.sh && ./skript.sh",note:"Spustí skript z aktuální složky."}
   ]},
   { id: "python", title: "Python – rychlý start", intro: "Python je vhodný pro vlastní nástroje, automatizaci, práci se soubory a API.", entries: [
@@ -105,7 +105,7 @@ const sheets: Sheet[] = [
     {title:"Zobrazit stav",code:"git status",note:"Ukáže změněné, nové a připravené soubory."},
     {title:"Zobrazit diff",code:"git diff",note:"Prohlédni si změny před přidáním."},
     {title:"Připravit soubor",code:"git add soubor",note:"Přidá změny do staging area."},
-    {title:"Vytvořit commit",code:"git commit -m "Popis změny"",note:"Uloží snapshot připravených změn."},
+    {title:"Vytvořit commit",code:'git commit -m "Popis změny"',note:"Uloží snapshot připravených změn."},
     {title:"Historie",code:"git log --oneline -10",note:"Posledních deset commitů v krátkém formátu."},
     {title:"Stáhnout změny",code:"git pull",note:"Stáhne a integruje změny z upstream větve."}
   ]},
