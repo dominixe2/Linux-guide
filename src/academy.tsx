@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { ScrollView, Text, TextInput, Pressable, View, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import CheatSheets from "./cheatsheets";
 
 type Props = { onBack?: () => void };
 type Node = { type: "dir" | "file"; content?: string };
@@ -44,7 +45,7 @@ const challenges = [
 ];
 const palette={bg:"#081018",panel:"#101C27",line:"#29404F",text:"#E8F0F5",muted:"#9AAEBC",green:"#9BE564",cyan:"#63D6E8",red:"#FF7777"};
 export default function Academy({}:Props) {
- const [section,setSection]=useState<"learn"|"terminal"|"recall"|"systems">("learn");
+ const [section,setSection]=useState<"learn"|"terminal"|"recall"|"systems"|"cheats">("learn");
  const [done,setDone]=useState<string[]>([]);
  const [lesson,setLesson]=useState(lessons[0]);
  const [cmd,setCmd]=useState("");
@@ -84,10 +85,11 @@ export default function Academy({}:Props) {
  const btn=(label:string,onPress:()=>void,active=false)=><Pressable onPress={onPress} style={[s.button,active&&{borderColor:palette.green,backgroundColor:"#1A3028"}]}><Text style={[s.buttonText,active&&{color:palette.green}]}>{label}</Text></Pressable>;
  return <ScrollView style={s.root} contentContainerStyle={s.content}>
   <Text style={s.kicker}>LINUX FIELD SCHOOL / PRAKTICKÁ AKADEMIE</Text><Text style={s.title}>Nauč se Linux. Opravdu.</Text><Text style={s.sub}>Obecné základy • Arch • Debian/Ubuntu • Fedora • Termux • Bash • Python • Git</Text>
-  <View style={s.tabs}>{btn("Lekce",()=>setSection("learn"),section==="learn")}{btn("Terminál",()=>setSection("terminal"),section==="terminal")}{btn("Z hlavy",()=>setSection("recall"),section==="recall")}{btn("Systémy",()=>setSection("systems"),section==="systems")}</View>
+  <View style={s.tabs}>{btn("Lekce",()=>setSection("learn"),section==="learn")}{btn("Terminál",()=>setSection("terminal"),section==="terminal")}{btn("Z hlavy",()=>setSection("recall"),section==="recall")}{btn("Systémy",()=>setSection("systems"),section==="systems")}{btn("Taháky",()=>setSection("cheats"),section==="cheats")}</View>
   {section==="learn"&&<><Text style={s.heading}>Studijní plán · {done.length}/{lessons.length} dokončeno</Text>{groups.map(g=><View key={g}><Text style={s.group}>{g}</Text>{lessons.filter(l=>l.group===g).map(l=><Pressable key={l.id} onPress={()=>setLesson(l)} style={s.lesson}><Text style={s.lessonTitle}>{done.includes(l.id)?"✓ ":""}{l.title}</Text><Text style={s.muted}>{l.group} · Otevřít lekci →</Text></Pressable>)}</View>)}<View style={s.panel}><Text style={s.heading}>{lesson.title}</Text><Text style={s.body}>{lesson.body}</Text><Text style={s.group}>PRAKTICKÝ ÚKOL</Text><Text style={s.body}>{lesson.task}</Text>{btn(done.includes(lesson.id)?"✓ Dokončeno":"Označit lekci jako zvládnutou",markDone,done.includes(lesson.id))}</View></>}
   {section==="terminal"&&<View style={s.panel}><Text style={s.heading}>Bezpečný terminálový simulátor</Text><Text style={s.muted}>Virtuální soubory, žádný přístup k Androidu ani skutečnému systému. Zkus help.</Text><View style={s.terminal}>{output.map((x,i)=><Text selectable key={i} style={s.output}>{x}</Text>)}</View><TextInput value={cmd} onChangeText={setCmd} onSubmitEditing={()=>run(cmd)} placeholder="Zadej příkaz a stiskni Enter" placeholderTextColor="#78909E" autoCapitalize="none" autoCorrect={false} style={s.input}/>{btn("Spustit příkaz",()=>run(cmd))}{btn("Resetovat sandbox",()=>{setFs(initialFS);setCwd("/home/student");setHistory([]);setOutput(["Sandbox obnoven.","Napiš help."]);})}</View>}
   {section==="recall"&&<View style={s.panel}><Text style={s.heading}>Piš příkazy zpaměti</Text><Text style={s.muted}>Úloha {challengeIndex+1}/{challenges.length} · body {points}</Text><Text style={s.question}>{challenges[challengeIndex].q}</Text><TextInput value={answer} onChangeText={setAnswer} placeholder="Sem napiš celý příkaz…" placeholderTextColor="#78909E" autoCapitalize="none" autoCorrect={false} style={s.input}/>{btn("Zkontrolovat",submitChallenge)}{feedback!==""&&<Text style={s.feedback}>{feedback}</Text>}{btn("Další úloha",nextChallenge)}</View>}
+  {section==="cheats"&&<CheatSheets/>}
   {section==="systems"&&<><Text style={s.heading}>Stejný Linux, různé nástroje</Text>{[{name:"Arch Linux",manager:"sudo pacman -Syu · sudo pacman -S balicek",note:"Rolling release. Aktualizuj celý systém, neprováděj partial upgrade."},{name:"Debian / Ubuntu",manager:"sudo apt update && sudo apt upgrade · sudo apt install balicek",note:"APT obnovuje indexy odděleně od upgradu nainstalovaných balíčků."},{name:"Fedora",manager:"sudo dnf upgrade · sudo dnf install balicek",note:"DNF řeší balíčky a závislosti v RPM distribucích."},{name:"Termux (Android)",manager:"pkg update && pkg upgrade · pkg install balicek",note:"Android uživatelské prostředí, nikoli plná distribuce ani root shell. Používá vlastní prefix a omezení Androidu."},{name:"Alpine Linux",manager:"sudo apk update · sudo apk add balicek",note:"Lehká distribuce s balíčkovacím systémem apk."}].map(x=><View key={x.name} style={s.panel}><Text style={s.heading}>{x.name}</Text><Text selectable style={s.code}>{x.manager}</Text><Text style={s.body}>{x.note}</Text></View>)}<View style={s.panel}><Text style={s.heading}>Termux – první kroky</Text><Text selectable style={s.code}>pkg update && pkg upgrade{"\n"}termux-setup-storage{"\n"}pkg install git python nano openssh curl wget{"\n"}python --version{"\n"}git --version</Text><Text style={s.body}>Instaluj Termux pouze z důvěryhodného zdroje a jeho doplňky ze stejného zdroje/podpisu. Nezaměňuj Termux s Kali NetHunter ani s rootem. Pro síťové a bezpečnostní nástroje respektuj oprávnění a zákony.</Text></View></>}
   <Text style={s.footer}>UČ SE → VYSVĚTLI → NAPIŠ ZPAMĚTI → OVĚŘ → OPAKUJ</Text>
  </ScrollView>;
